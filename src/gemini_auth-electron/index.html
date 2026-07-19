@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurora Workspace</title>
+  <style>
+    :root {
+      --bg-main: linear-gradient(135deg, #090d16 0%, #111827 100%);
+      --glass-panel: rgba(255, 255, 255, 0.02);
+      --glass-border: rgba(255, 255, 255, 0.07);
+      --accent-glow: #38bdf8;
+      --text-bright: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-bright);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Main Interface Card */
+    .app-frame {
+      width: 90%;
+      max-width: 800px;
+      height: 85vh;
+      background: var(--glass-panel);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Auth Splash Page View */
+    #auth-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+    }
+
+    .login-button {
+      background: var(--text-bright);
+      color: #030712;
+      border: none;
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .login-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Chat Dashboard Layout */
+    #chat-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+    }
+
+    .chat-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .pulse-indicator {
+      width: 8px;
+      height: 8px;
+      background: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .message-log {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bubble {
+      max-width: 70%;
+      padding: 12px 18px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--accent-glow);
+      color: #090d16;
+      font-weight: 500;
+    }
+
+    .bubble.model {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+    }
+
+    .input-bar {
+      padding: 20px 24px;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-bar input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-bar input:focus {
+      border-color: var(--accent-glow);
+    }
+
+    .input-bar button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: white;
+      padding: 0 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .input-bar button:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-frame">
+    <div id="auth-view">
+      <h2 style="margin: 0 0 6px 0; font-weight: 500; font-size: 24px;">Initialize Engine</h2>
+      <p style="color: var(--text-muted); margin: 0 0 28px 0; font-size: 15px;">Connect your credential architecture to get started.</p>
+      <button class="login-button" id="action-login">
+        Sign In With Google
+      </button>
+    </div>
+
+    <div id="chat-view" class="hidden">
+      <div class="chat-header">
+        <div class="pulse-indicator"></div>
+        <span style="font-size: 14px; letter-spacing: 0.5px; color: var(--text-muted);">OAUTH TOKEN ENGINE LINKED</span>
+      </div>
+      <div class="message-log" id="chat-log"></div>
+      <div class="input-bar">
+        <input type="text" id="chat-input" placeholder="Query the language retriever..." autocomplete="off">
+        <button id="action-send">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const authView = document.getElementById('auth-view');
+    const chatView = document.getElementById('chat-view');
+    const loginButton = document.getElementById('action-login');
+    const sendButton = document.getElementById('action-send');
+    const chatInput = document.getElementById('chat-input');
+    const chatLog = document.getElementById('chat-log');
+
+    // Fire OAuth initialization loop
+    loginButton.addEventListener('click', async () => {
+      try {
+        loginButton.innerText = "Authorizing Loopback...";
+        loginButton.disabled = true;
+
+        const connection = await window.electronAPI.triggerLogin();
+
+        if (connection && connection.success) {
+          authView.classList.add('hidden');
+          chatView.classList.remove('hidden');
+          postMessage('model', 'OAuth retrieval pipeline synchronized cleanly. Ready for text generation.');
+        }
+      } catch (err) {
+        console.error(err);
+        loginButton.innerText = "Handshake Error. Retry.";
+        loginButton.disabled = false;
+      }
+    });
+
+    // Handle Chat Execution
+    async function transmitMessage() {
+      const query = chatInput.value.trim();
+      if (!query) return;
+
+      postMessage('user', query);
+      chatInput.value = '';
+
+      const processingBubble = postMessage('model', 'Retrieving...');
+
+      // Send prompt text down through the IPC bridge vector to main.js
+      const runtimeResult = await window.electronAPI.sendPrompt(query);
+
+      processingBubble.remove();
+
+      if (runtimeResult.success) {
+        postMessage('model', runtimeResult.text);
+      } else {
+        postMessage('model', `Retrieval Interruption: ${runtimeResult.error}`);
+      }
+    }
+
+    function postMessage(speaker, text) {
+      const bubble = document.createElement('div');
+      bubble.classList.add('bubble', speaker);
+      bubble.innerText = text;
+      chatLog.appendChild(bubble);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return bubble;
+    }
+
+    sendButton.addEventListener('click', transmitMessage);
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') transmitMessage();
+    });
+  </script>
+</body>
+</html>

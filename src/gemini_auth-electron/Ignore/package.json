@@ -1,0 +1,14 @@
+{
+  "name": "gemini-desktop-auth",
+  "version": "1.0.0",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@google/genai": "^0.1.1",
+    "electron": "^30.0.0",
+    "google-auth-library": "^9.0.0"
+  }
+}
